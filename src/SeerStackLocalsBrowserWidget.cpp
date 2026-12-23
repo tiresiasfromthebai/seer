@@ -590,7 +590,13 @@ void SeerStackLocalsBrowserWidget::handleItemCreate (QTreeWidgetItem* parentItem
     QList<QTreeWidgetItem*> matches;
 
     if (parentItem == 0) {
-        matches = localsTreeWidget->findItems(name_text, Qt::MatchExactly, 0);
+        // Variables in nested scopes can have the same name. Skip the items already used by this
+        // refresh, so each variable gets its own. Gdb lists the innermost one first.
+        for (auto* item : localsTreeWidget->findItems(name_text, Qt::MatchExactly, 0)) {
+            if (item->text(3) == "unused") {
+                matches.append(item);
+            }
+        }
     }else{
         for (int i=0; i<parentItem->childCount(); i++) {
             if (parentItem->child(i)->text(0) == name_text) {
